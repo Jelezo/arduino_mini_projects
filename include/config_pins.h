@@ -45,10 +45,13 @@ namespace button
     // длительности связанные с чтением кнопки
     namespace duration
     {
-        constexpr int BOUNCE_TIME_MS_DEFAULT_60 = 60;     // значение по умолчанию примерно 60-150 ms
-        constexpr int DOUBLE_TIME_MS_DEFAULT_1300 = 1300; // значение по умолчанию
-        constexpr int BOUNCE_TIME_MS = 100;               // от дребезга
-        constexpr int DOUBLE_TIME_MS = 1000;              // время после после которого нажатие можно считать двойным
+        // задержка от дребезга.
+        // По умолчанию примерно 60-150 ms
+        constexpr int BOUNCE_TIME_MS = 100;
+
+        // время после  которого нажатие можно считать двойным.
+        // По умолчанию 1300
+        constexpr int DOUBLE_TIME_MS = 1000;
     }
 
 }
@@ -64,13 +67,12 @@ enum class Message
 // состояние кнопки
 struct ConfigStateSwitch
 {
-    unsigned long on_time = 0;         // время вкоючения
+    unsigned long on_time = 0;         // время включения
     unsigned long last_swith_time = 0; // время последенего нажатия
-    bool reading = false;              // текущее сотояние
+    bool reading = false;              // текущее сотояние кнопки
     bool last_reading = false;         // флаг последнего состояния
     bool single = false;               // флаг одиночного нажатия
     bool multi = false;                // флаг двойного нажатия
-    bool FAST_OFF = false;             // флаг корректровки для быстрого отключения
 };
 
 // состояние кнопки
