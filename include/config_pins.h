@@ -25,13 +25,6 @@ namespace relay_module
 {
     constexpr uint8_t PIN = D9;
 
-    // режим насоса
-    enum PumpMode
-    {
-        OFF,
-        ON
-    };
-
 }
 
 // кнопка управления

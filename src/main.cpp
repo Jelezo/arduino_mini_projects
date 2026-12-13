@@ -158,7 +158,7 @@ void handleButton(Message command)
     pumpChannel.off();
     timer.stop();
 
-        StateSwitch.single = false;
+    StateSwitch.single = false;
     StateSwitch.multi = false;
 
     Serial.println("реле выключено");
@@ -214,11 +214,25 @@ void setup()
   delay(1000);
 }
 
+// индикация после выключения по таймеру
+void indicationAfterOffTimer()
+{
+  if (timer.isFinished())
+  {
+    if (!StateSwitch.single)
+      statusOffLed.blink(indicator::light::BLINK_INTERVAL_MS); // мигание
+    else
+      statusOffLed.on(); // выключение мигания после одного нажатия на кнопку
+  }
+}
+
 void loop()
 {
+  // получение сообщений
   Message timer_signal = checkTimer();
   Message button_signal = getSignalSwitch();
 
+  // выполнение на основе сообщений
   if (button_signal != Message::NONE ||
       timer_signal != Message::NONE)
   {
@@ -226,11 +240,5 @@ void loop()
     handleButton(timer_signal);
   }
 
-  if (timer.isFinished())
-  {
-    if (!StateSwitch.single)
-      statusOffLed.blink(indicator::light::BLINK_INTERVAL_MS);
-    else
-      statusOffLed.on();
-  }
+  indicationAfterOffTimer();
 }
