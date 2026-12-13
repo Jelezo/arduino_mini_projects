@@ -56,7 +56,7 @@ enum class Message
     COMMAND_OFF, //
     COMMAND_ON   //
 };
-
+/*
 // состояние кнопки
 struct ConfigStateSwitch
 {
@@ -70,3 +70,4 @@ struct ConfigStateSwitch
 
 // состояние кнопки
 ConfigStateSwitch StateSwitch;
+*/

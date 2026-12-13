@@ -5,11 +5,14 @@
 #include "Led.h"
 #include "Relay.h"
 #include "Sound.h"
+#include "ButtonController.h"
 
 Led statusOnLed(indicator::light::RED);    // красный
 Led statusOffLed(indicator::light::GREEN); // зеленый
 Led baseBoardLed(indicator::light::BASE_BOARD);
 Sound sound(indicator::sound::BUZZER);
+
+ButtonController buttonController(button::BASE_BOARD, button::CONTROL_PANEL);
 Relay relay(relay_module::PIN);
 Timer timer;
 
@@ -71,84 +74,6 @@ RelayChannel pumpChannel(relay,
                          baseBoardLed,
                          sound);
 
-// функция читающая состояние кнопки и возвращяющая значения для передачи в функцию исполнителя
-Message getSignalSwitch()
-{
-  StateSwitch.reading = (digitalRead(button::CONTROL_PANEL) ||
-                         digitalRead(button::BASE_BOARD));
-
-  // нажал и последнее_состояние
-  if (StateSwitch.reading &&
-      !StateSwitch.last_reading)
-  {
-    Serial.println("нажал кнопку");
-    StateSwitch.on_time = millis(); // делаем ометку времени когда нажалось
-  }
-
-  // отпустил и теперь отпущена_кнока и состояние Нажал есть
-  if (!StateSwitch.reading &&
-      StateSwitch.last_reading)
-  {
-    Serial.println("отпустил");
-
-    // находим разницу между сейчас и пенрвым нажатием
-    // если нажатие болше BOUNCE_TIME_MS, то
-    if (
-        (millis() - StateSwitch.on_time) >
-        button::duration::BOUNCE_TIME_MS)
-    {
-      // если разница между сейчас и позледним нажатием больше ОКНА ДВОЙНОГО НАЖАТИЯ, то
-      if (
-          (millis() - StateSwitch.last_swith_time) >=
-          button::duration::DOUBLE_TIME_MS)
-      {
-        // module Single
-        // запоминаем когда это было
-        StateSwitch.last_swith_time = millis();
-        StateSwitch.single = true;
-
-        Serial.println("- single");
-      }
-      else // если между сейчас и последним нажатием прошло меньше времени, то
-      {    // module Double
-        // запоминаем когда это было
-        StateSwitch.last_swith_time = millis();
-        StateSwitch.single = false;
-        StateSwitch.multi = true;
-
-        Serial.println("-- double");
-      }
-    }
-  }
-  StateSwitch.last_reading = StateSwitch.reading;
-
-  // включение
-  bool condition_on = (StateSwitch.multi && !relay.isOn());
-  // ВЫКЛ
-  bool condition_off = (StateSwitch.single &&
-                        relay.isOn() &&
-                        StateSwitch.reading);
-
-  if (condition_on)
-  {
-    StateSwitch.single = true;
-    StateSwitch.multi = false;
-    // StateSwitch.FAST_OFF = true;
-
-    return Message::COMMAND_ON;
-  }
-
-  if (condition_off)
-  {
-    StateSwitch.single = false;
-    StateSwitch.multi = false;
-
-    return Message::COMMAND_OFF;
-  }
-
-  return Message::NONE;
-}
-
 // функция исполнитель. включаеет насос
 void handleButton(Message command)
 {
@@ -158,8 +83,7 @@ void handleButton(Message command)
     pumpChannel.off();
     timer.stop();
 
-    StateSwitch.single = false;
-    StateSwitch.multi = false;
+    buttonController.reset();
 
     Serial.println("реле выключено");
     Serial.println("таймер отключен");
@@ -194,51 +118,51 @@ Message checkTimer()
   return Message::NONE;
 }
 
-void setup()
-{
-  Serial.begin(9600);
-  delay(1000);
-
-  statusOnLed.begin();
-  statusOffLed.begin();
-  baseBoardLed.begin();
-  sound.begin();
-  relay.begin();
-
-  statusOffLed.on();
-
-  pinMode(button::BASE_BOARD, INPUT);
-  pinMode(button::CONTROL_PANEL, INPUT);
-
-  sound.playStartup();
-  delay(1000);
-}
-
 // индикация после выключения по таймеру
 void indicationAfterOffTimer()
 {
   if (timer.isFinished())
   {
-    if (!StateSwitch.single)
+    if (!buttonController.isSinglePressed())
       statusOffLed.blink(indicator::light::BLINK_INTERVAL_MS); // мигание
     else
       statusOffLed.on(); // выключение мигания после одного нажатия на кнопку
   }
 }
 
+void setup()
+{
+  Serial.begin(9600);
+  delay(300);
+
+  Serial.println("Старт");
+
+  statusOnLed.begin();
+  statusOffLed.begin();
+  baseBoardLed.begin();
+  sound.begin();
+  relay.begin();
+  buttonController.begin();
+
+  delay(200);
+  statusOffLed.on();
+  delay(200);
+  sound.playStartup();
+
+  Serial.println("setup fin");
+}
+
 void loop()
 {
   // получение сообщений
   Message timer_signal = checkTimer();
-  Message button_signal = getSignalSwitch();
+  Message button_signal = buttonController.update(pumpChannel.isOn());
 
   // выполнение на основе сообщений
-  if (button_signal != Message::NONE ||
-      timer_signal != Message::NONE)
-  {
+  if (button_signal != Message::NONE)
     handleButton(button_signal);
+  else if (timer_signal != Message::NONE)
     handleButton(timer_signal);
-  }
 
   indicationAfterOffTimer();
 }

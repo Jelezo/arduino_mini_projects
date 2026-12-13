@@ -8,6 +8,6 @@ namespace SetTimer
     constexpr uint32_t INTERVAL_MS =
         60 * 1000U * SET_DURATION_MINUTES; //  минуты переведены  в миллисекундах
 
-    // constexpr uint32_t INTERVAL_MS = 5 * 1000U; // 5sec
+    // constexpr uint32_t INTERVAL_MS = 5 * 1000U; // для теста
 
 }
