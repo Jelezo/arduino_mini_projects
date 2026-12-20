@@ -6,6 +6,7 @@
 #include "Relay.h"
 #include "Sound.h"
 #include "ButtonController.h"
+#include "RelayChannel.h"
 
 Led statusOnLed(indicator::light::RED);    // красный
 Led statusOffLed(indicator::light::GREEN); // зеленый
@@ -15,58 +16,6 @@ Sound sound(indicator::sound::BUZZER);
 ButtonController buttonController(button::BASE_BOARD, button::CONTROL_PANEL);
 Relay relay(relay_module::PIN);
 Timer timer;
-
-class RelayChannel
-{
-private:
-  Relay &_relay;  // ссылка на существующее реле
-  Led &_redLed;   // ссылка на существующий красный светодиод
-  Led &_greenLed; // ссылка на существующий зеленый светодиод
-  Led &_baseLed;  // ссылка  на существующий  светодиод главной платы
-  Sound &_beep;   // ссылка на баззер
-
-public:
-  RelayChannel(Relay &relay,
-               Led &redLed,
-               Led &greenLed,
-               Led &baseLed,
-               Sound &beep) : _relay(relay),
-                              _redLed(redLed),
-                              _greenLed(greenLed),
-                              _baseLed(baseLed),
-                              _beep(beep) {}
-
-  void on()
-  {
-    _redLed.on();
-    _greenLed.off();
-    _baseLed.on();
-
-    _beep.playStart(2);
-
-    _relay.on();
-  }
-
-  void off()
-  {
-    _redLed.off();
-    _greenLed.on();
-    _baseLed.off();
-    _beep.playStart(3);
-
-    _relay.off();
-  }
-
-  void toggle()
-  {
-    isOn() ? off() : on();
-  }
-
-  bool isOn() const
-  {
-    return _relay.isOn();
-  }
-};
 
 RelayChannel pumpChannel(relay,
                          statusOnLed,

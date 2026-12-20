@@ -1,8 +1,7 @@
 #include "DigitalOutput.h"
 
 DigitalOutput::DigitalOutput(uint8_t pin)
-    : _pin(pin),
-      _state(false) {}
+    : _pin(pin) {}
 
 void DigitalOutput::begin()
 {
