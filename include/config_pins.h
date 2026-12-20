@@ -56,18 +56,3 @@ enum class Message
     COMMAND_OFF, //
     COMMAND_ON   //
 };
-/*
-// состояние кнопки
-struct ConfigStateSwitch
-{
-    unsigned long on_time = 0;         // время включения
-    unsigned long last_swith_time = 0; // время последенего нажатия
-    bool reading = false;              // текущее сотояние кнопки
-    bool last_reading = false;         // флаг последнего состояния
-    bool single = false;               // флаг одиночного нажатия
-    bool multi = false;                // флаг двойного нажатия
-};
-
-// состояние кнопки
-ConfigStateSwitch StateSwitch;
-*/

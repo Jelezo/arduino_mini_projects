@@ -3,29 +3,27 @@
 void Timer::start()
 {
     _startTime = millis(); // засекает время
-    _isRunning = true;     // ставит флаг работы
-    _isFinished = false;   //  ставим флаг  работал ли он
+    _state = State::RUNNING;
 }
 
 void Timer::stop()
 {
-    _isRunning = false;
+    _state = State::IDLE;
 }
 
 bool Timer::isRunning() const
 {
-    return _isRunning;
+    return _state == State::RUNNING;
 }
 
 bool Timer::isEnd()
 {
-    if (!_isRunning)
+    if (_state != State::RUNNING)
         return false;
 
     if (millis() - _startTime >= _intervalMs)
     {
-        _isRunning = false; // останавливается после срабатывания
-        _isFinished = true;
+        _state = State::FINISHED;
         return true;
     }
     return false;
@@ -33,5 +31,5 @@ bool Timer::isEnd()
 
 bool Timer::isFinished() const
 {
-    return _isFinished;
+    return _state == State::FINISHED;
 }

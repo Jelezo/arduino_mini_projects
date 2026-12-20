@@ -5,10 +5,16 @@
 class Timer
 {
 private:
+    enum class State
+    {
+        IDLE,    // отстановлен / не запущен
+        RUNNING, // идет отсчет
+        FINISHED // время истекло
+    };
+
     const uint32_t _intervalMs = SetTimer::INTERVAL_MS; // длительность таймера в ms
     uint32_t _startTime = 0;                            // Время старта таймера
-    bool _isRunning;                                    // флаг работы
-    bool _isFinished;                                   // флаг того что работал ли таймер
+    State _state = State::IDLE;
 
 public:
     void start();
