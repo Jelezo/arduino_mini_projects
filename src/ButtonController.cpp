@@ -2,12 +2,11 @@
 
 ButtonController::ButtonController(uint8_t pinPanel,
                                    uint8_t pinBoard,
-                                   unsigned long bounceTimeMs,
-                                   unsigned long doubleTimeMs)
-    : _pinPanel(pinPanel),
-      _pinBoard(pinBoard),
-      _bounceTimeMs(bounceTimeMs),
-      _doubleTimeMs(doubleTimeMs) {}
+                                   uint32_t bounceTimeMs,
+                                   uint32_t doubleTimeMs) : _pinPanel(pinPanel),
+                                                            _pinBoard(pinBoard),
+                                                            _bounceTimeMs(bounceTimeMs),
+                                                            _doubleTimeMs(doubleTimeMs) {}
 
 void ButtonController::begin()
 {

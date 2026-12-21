@@ -18,12 +18,7 @@ public:
                  Led &redLed,
                  Led &greenLed,
                  Led &baseLed,
-                 Sound &beep) : _relay(relay),
-                                _redLed(redLed),
-                                _greenLed(greenLed),
-                                _baseLed(baseLed),
-                                _beep(beep) {}
-
+                 Sound &beep);
     void on();
     void off();
     void toggle();

@@ -1,5 +1,7 @@
 #pragma once
+#include <stdint.h>
 #include <Arduino.h>
+
 #include "config_sounds.h"
 #include "Led.h"
 

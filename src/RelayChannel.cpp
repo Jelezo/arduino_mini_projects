@@ -17,7 +17,6 @@ void RelayChannel::on()
     _baseLed.on();
 
     _beep.playStart(2);
-
     _relay.on();
 }
 

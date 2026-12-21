@@ -1,17 +1,22 @@
 #include <Arduino.h>
 
+// кофигурация пинов
 #include "config_pins.h"
-#include "Timer.h"
-#include "Led.h"
-#include "Relay.h"
-#include "Sound.h"
+
+// системные логика
 #include "ButtonController.h"
+#include "Timer.h"
+
+// периферия и каналы
+#include "Led.h"
+#include "Sound.h"
+#include "Relay.h"
 #include "RelayChannel.h"
 
 Led statusOnLed(indicator::light::RED);    // красный
 Led statusOffLed(indicator::light::GREEN); // зеленый
 Led baseBoardLed(indicator::light::BASE_BOARD);
-Sound sound(indicator::sound::BUZZER);
+Sound buzzer(indicator::sound::BUZZER);
 
 ButtonController buttonController(button::BASE_BOARD, button::CONTROL_PANEL);
 Relay relay(relay_module::PIN);
@@ -21,7 +26,7 @@ RelayChannel pumpChannel(relay,
                          statusOnLed,
                          statusOffLed,
                          baseBoardLed,
-                         sound);
+                         buzzer);
 
 // функция исполнитель. включаеет насос
 void handleButton(Message command)
@@ -89,14 +94,16 @@ void setup()
   statusOnLed.begin();
   statusOffLed.begin();
   baseBoardLed.begin();
-  sound.begin();
+  buzzer.begin();
   relay.begin();
   buttonController.begin();
 
-  delay(200);
+  // delay(200);
+
   statusOffLed.on();
-  delay(200);
-  sound.playStartup();
+  // delay(200);
+
+  buzzer.playStartup();
 
   Serial.println("setup fin");
 }
