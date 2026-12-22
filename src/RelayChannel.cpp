@@ -16,7 +16,7 @@ void RelayChannel::on()
     _greenLed.off();
     _baseLed.on();
 
-    _beep.playStart(2);
+    _beep.playStart();
     _relay.on();
 }
 
@@ -25,7 +25,7 @@ void RelayChannel::off()
     _redLed.off();
     _greenLed.on();
     _baseLed.off();
-    _beep.playStart(3);
+    _beep.playStop();
 
     _relay.off();
 }

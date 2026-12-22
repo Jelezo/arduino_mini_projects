@@ -1,4 +1,5 @@
 #pragma once
+
 #include <stdint.h>
 #include <Arduino.h>
 
@@ -14,9 +15,10 @@ public:
     Sound(uint8_t pin);
 
     void begin();
-    void off();       // принудительно выключить звук если использовалась функция tone() без длительности
-    void playStart(); // звук включения насоса
-    void playStart(uint8_t count);
-    void playStop();    // звук выключения насоса
-    void playStartup(); // звук включения (приветсвие) платы при подаче питания
+    void off(); // принудительно выключить звук если использовалась функция tone() без длительности
+    // void beep();
+    void beep(uint8_t count); // функция задающая чило пиков
+    void playStart();         // звук включения насоса
+    void playStop();          // звук выключения насоса
+    void playStartup();       // звук включения (приветсвие) платы при подаче питания
 };

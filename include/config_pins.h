@@ -19,16 +19,6 @@ namespace indicator
     }
 }
 
-//  сенсоры
-namespace sensor
-{
-    // трансформаторный датчик тока
-    namespace current
-    {
-        constexpr uint8_t PIN = A0;
-    }
-}
-
 // о реле
 namespace relay_module
 {

@@ -13,7 +13,8 @@ void Sound::off()
     noTone(_pin);
 }
 
-void Sound::playStart()
+/*
+void Sound::beep()
 {
     // Первый пик
     tone(_pin, freq::BASE_FREQ_HZ, duration::TONE_MS);
@@ -24,9 +25,9 @@ void Sound::playStart()
     delay(duration::TONE_MS); // Ждём завершения второго звука
 
     off();
-}
+}*/
 
-void Sound::playStart(uint8_t count)
+void Sound::beep(uint8_t count)
 {
     for (uint8_t i = 0; i < count; i++)
     {
@@ -41,10 +42,21 @@ void Sound::playStart(uint8_t count)
     noTone(_pin);
 }
 
+void Sound::playStart()
+{
+    beep(2);
+}
+
+void Sound::playStop()
+{
+    beep(3);
+}
+
+/*
 void Sound::playStop()
 {
     tone(_pin, freq::BASE_FREQ_HZ, duration::PLAY_STOP_MS);
-}
+}*/
 
 void Sound::playStartup()
 {
