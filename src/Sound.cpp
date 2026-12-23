@@ -13,20 +13,6 @@ void Sound::off()
     noTone(_pin);
 }
 
-/*
-void Sound::beep()
-{
-    // Первый пик
-    tone(_pin, freq::BASE_FREQ_HZ, duration::TONE_MS);
-    delay(duration::TONE_MS + duration::PAUSE_BETWEEN_SOUNDS_MS); // Ждём окончания звука + паузу тишины
-
-    // Второй пик
-    tone(_pin, freq::BASE_FREQ_HZ, duration::TONE_MS);
-    delay(duration::TONE_MS); // Ждём завершения второго звука
-
-    off();
-}*/
-
 void Sound::beep(uint8_t count)
 {
     for (uint8_t i = 0; i < count; i++)
@@ -52,12 +38,6 @@ void Sound::playStop()
     beep(3);
 }
 
-/*
-void Sound::playStop()
-{
-    tone(_pin, freq::BASE_FREQ_HZ, duration::PLAY_STOP_MS);
-}*/
-
 void Sound::playStartup()
 {
     for (int numFreq = 0; numFreq < freq::length; numFreq++)
@@ -67,3 +47,23 @@ void Sound::playStartup()
     }
     off();
 }
+
+/*
+void Sound::playStop()
+{
+    tone(_pin, freq::BASE_FREQ_HZ, duration::PLAY_STOP_MS);
+}*/
+
+/*
+void Sound::beep()
+{
+    // Первый пик
+    tone(_pin, freq::BASE_FREQ_HZ, duration::TONE_MS);
+    delay(duration::TONE_MS + duration::PAUSE_BETWEEN_SOUNDS_MS); // Ждём окончания звука + паузу тишины
+
+    // Второй пик
+    tone(_pin, freq::BASE_FREQ_HZ, duration::TONE_MS);
+    delay(duration::TONE_MS); // Ждём завершения второго звука
+
+    off();
+}*/

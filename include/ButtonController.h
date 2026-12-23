@@ -10,7 +10,7 @@ private:
     uint32_t _bounceTimeMs;
     uint32_t _doubleTimeMs;
 
-    // Внутренние состояния (заменяют глобальную структуру StateSwitch)
+    // Внутренние состояния
     bool _reading = false;
     bool _lastReading = false;
     uint32_t _onTime = 0;
