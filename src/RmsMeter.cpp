@@ -1,22 +1,22 @@
-#include "CurrentController.h"
+#include "RmsMeter.h"
 
-CurrentController::CurrentController(uint8_t pin,
-                                     float k_transform,
-                                     uint16_t step_us) : _pin(pin),
-                                                         _k_transform(k_transform),
-                                                         _step_us(step_us) {}
+RmsMeter::RmsMeter(uint8_t pin,
+                   float k_transform,
+                   uint16_t step_us) : _pin(pin),
+                                       _k_transform(k_transform),
+                                       _step_us(step_us) {}
 
-void CurrentController::begin()
+void RmsMeter::begin()
 {
     pinMode(_pin, INPUT);
 }
 
-uint16_t CurrentController::readRaw()
+uint16_t RmsMeter::readRaw()
 {
     return analogRead(_pin);
 }
 
-void CurrentController::writeRaw()
+void RmsMeter::writeRaw()
 
 {
     for (uint32_t i = 0; i < _count_points; i++)
@@ -28,7 +28,7 @@ void CurrentController::writeRaw()
     }
 }
 
-uint32_t CurrentController::getCenterValue()
+uint32_t RmsMeter::getCenterValue()
 {
     uint32_t sumValues = 0;
     for (uint32_t i = 0; i < _count_points; i++)
@@ -41,24 +41,33 @@ uint32_t CurrentController::getCenterValue()
     return centerValue;
 }
 
-uint32_t CurrentController::normalizeValues(uint32_t mean)
+uint32_t RmsMeter::normalizeValues(uint32_t mean)
 {
     uint32_t sumSquares = 0;
+    uint64_t normal = 0;
+
     for (uint32_t i = 0; i < _count_points; i++)
     {
-        int64_t normal = _values[i] - mean;
+        normal = _values[i] - mean;
         sumSquares += normal * normal;
     }
 
     return sumSquares;
 }
 
-float CurrentController::getTrueRMS(uint32_t sumSquares)
+float RmsMeter::getTrueRMS(uint32_t sumSquares)
 {
-    return (float)sqrt(sumSquares);
+    float rawRms = (float)sqrt(sumSquares);
+
+    float amper = rawRms /
+                  _adc_resolution_max *
+                  VREF *
+                  _k_transform;
+
+    return amper;
 }
 
-float CurrentController::update()
+float RmsMeter::update()
 {
     writeRaw();
 
