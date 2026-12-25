@@ -97,34 +97,74 @@ void handleButton(Message msg)
   }
 }
 
-/**  @brief проверка таймера когда реле включено и действие когда время вышло
- * @return  COMMAND_OFF - если таймер закончился,
- * NONE - если таймер работает
+/**
+ * @brief Проверка таймера когда реле включено и действие когда время вышло
+ *
+ * Отслеживанет истеченеие заданного интервала.
+ * Если время вышло, формирует команду на отключение нагрузки.
+ *
+ * @retval  COMMAND_OFF - Время вышло. Требуется отключение реле
+ * @retval NONE  - таймер продолжает отсчет
  */
 Message checkTimer()
 {
-  if (pumpChannel.isOn())
-  {
-    if (timer.isEnd())
-      return Message::COMMAND_OFF;
-
-    else
-      return Message::NONE;
-  }
-
-  return Message::NONE;
+  return (pumpChannel.isOn() &&
+          timer.isEnd())
+             ? Message::COMMAND_OFF
+             : Message::NONE;
 }
 
 // индикация после выключения по таймеру
 void indicationAfterOffTimer()
 {
-  if (timer.isFinished())
+  timer.isFinished() && !buttonController.isSinglePressed()
+      ? statusOffLedColorGreen.blink(indicator::light::BLINK_INTERVAL_MS)
+      : statusOffLedColorGreen.on();
+}
+
+/// @brief управление насосом на основе сообщений от кнопок и таймера
+/// @param butMessage сообщение от нажатия кнопок
+/// @param timerMessage сообщение от таймера
+void pumpController(Message btn,
+                    Message tmr,
+                    Message currentSens)
+{
+
+  Message msgNone = Message::NONE;
+
+  // выполнение на основе сообщений
+  // действие по нажатию кнопок
+
+  if (btn != msgNone)
+    handleButton(btn);
+
+  // действие по таймеру
+  else if (tmr != msgNone)
+    handleButton(tmr);
+
+  // действие по датчику тока
+  else if (currentSens != msgNone)
+    handleButton(currentSens);
+}
+
+/// @brief проверка тока потрбления после запуска насоса после паузы
+Message checkCurrentAfterStartPump()
+{
+  // вход в измерение тока для одгого раза за сессию "вкл-выкл"
+  // измерение, когда пройдет пауза при условии что измерения не было
+  if (currentSensorTimer.isEnd() &&
+      !currentSensor.isCalculate())
   {
-    if (!buttonController.isSinglePressed())
-      statusOffLedColorGreen.blink(indicator::light::BLINK_INTERVAL_MS); // мигание
-    else
-      statusOffLedColorGreen.on(); // выключение мигания после одного нажатия на кнопку
+    Message msg =
+        currentSensor.getAmper() >
+                pump_current::normal
+            ? Message::COMMAND_OFF
+            : Message::NONE;
+
+    return msg;
   }
+  else
+    return Message::NONE;
 }
 
 void setup()
@@ -149,58 +189,11 @@ void setup()
   Serial.println("setup fin");
 }
 
-/// @brief управление насосом на основе сообщений от кнопок и таймера
-/// @param butMessage сообщение от нажатия кнопок
-/// @param timerMessage сообщение от таймера
-void control_pump(Message btn,
-                  Message tmr,
-                  Message currentSens)
-{
-  // выполнение на основе сообщений
-  // действие по нажатию кнопок
-  if (btn != Message::NONE)
-    handleButton(btn);
-
-  // действие по таймеру
-  else if (tmr != Message::NONE)
-    handleButton(tmr);
-
-  // действие по датчику тока
-  else if (currentSens != Message::NONE)
-    handleButton(currentSens);
-}
-
-/// @brief проверка тока потрбления после запуска насоса после паузы
-/// @return Message
-Message checkCurrentAfterStartPump()
-{
-  // вход в измерение тока для одгого раза за сессию "вкл-выкл"
-  if (pumpChannel.isOn())
-  {
-    // измерение когда пройдет пауза при условии что измерения не было
-    if (currentSensorTimer.isEnd() &&
-        !currentSensor.isCalculate())
-    {
-      Message msg =
-          currentSensor.getAmper() >
-                  pump_current::normal
-              ? Message::COMMAND_OFF
-              : Message::NONE;
-
-      return msg;
-    }
-    else
-      return Message::NONE;
-  }
-  else
-    return Message::NONE;
-}
-
 void loop()
 {
-  control_pump(buttonController.update(pumpChannel.isOn()),
-               checkTimer(),
-               checkCurrentAfterStartPump());
+  pumpController(buttonController.update(pumpChannel.isOn()),
+                 checkTimer(),
+                 checkCurrentAfterStartPump());
 
   indicationAfterOffTimer();
 }
