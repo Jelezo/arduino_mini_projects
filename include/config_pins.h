@@ -48,7 +48,7 @@ namespace button
 // тип команды для управления
 enum class Message
 {
-    NONE,        //
-    COMMAND_OFF, //
-    COMMAND_ON   //
+    NONE,        // нет команды
+    COMMAND_OFF, // команда выключения
+    COMMAND_ON   // команда включения
 };
