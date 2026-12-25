@@ -1,5 +1,7 @@
 #include "Timer.h"
 
+Timer::Timer(uint32_t intervalMs) : _intervalMs(intervalMs) {}
+
 void Timer::start()
 {
     _startTime = millis(); // засекает время
