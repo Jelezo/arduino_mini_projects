@@ -64,14 +64,25 @@ float RmsMeter::getTrueRMS(uint32_t sumSquares)
                   VREF *
                   _k_transform;
 
+    _state = true;
     return amper;
 }
 
-float RmsMeter::update()
+float RmsMeter::getAmper()
 {
     writeRaw();
 
     return getTrueRMS(
         normalizeValues(
             getCenterValue()));
+}
+
+bool RmsMeter::isCalculate() const
+{
+    return _state;
+}
+
+void RmsMeter::doneReset()
+{
+    _state = false;
 }
