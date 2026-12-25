@@ -16,7 +16,10 @@ namespace sensor
 
 // настройки
 namespace set_measurement
+
 {
+    constexpr uint32_t PAUSE_MS = 2000;
+
     constexpr uint16_t PERIOD_MS = 20; // период сети : 1/50 Гц = 0,020 с
 
     constexpr uint16_t COUNT_PERIODS = 5; // число периодов
