@@ -1,6 +1,6 @@
 #include <Arduino.h>
 
-// кофигурация пинов
+// конфигурация пинов
 #include "config_pins.h"
 
 // константы
@@ -17,16 +17,16 @@
 #include "RelayChannel.h"
 #include "RmsMeter.h"
 
-// красный светодиод индицирующий включенное сотояние
+// красный светодиод индицирующий включенное состояние
 Led statusOnLedColorRed(indicator::light::RED);
 
-// зеленый светодиод индицирующий выключенное сотояние
+// зеленый светодиод индицирующий выключенное состояние
 Led statusOffLedColorGreen(indicator::light::GREEN);
 
 // светодиод на плате индицирующий включенное состояние
 Led baseBoardLed(indicator::light::BASE_BOARD);
 
-// баззер индицирущий включения/ выключения и включение самой платы к питаваию
+// баззер индицирующий включения/ выключения и включение самой платы к питанию
 Sound buzzer(indicator::sound::BUZZER);
 
 // контроллер кнопок для управления платой
@@ -53,7 +53,7 @@ RmsMeter currentSensor(sensor::property::PIN);
 
 /**
  * @brief Обрабатывает входящие сообщения от других функций
- * и выполняет соответсвующие дествия
+ * и выполняет соответствующие действия
  *
  * Используется как единая точка входа
  * для модулей системы
@@ -100,7 +100,7 @@ void handleButton(Message msg)
 /**
  * @brief Проверка таймера когда реле включено и действие когда время вышло
  *
- * Отслеживанет истеченеие заданного интервала.
+ * Отслеживает истечение заданного интервала.
  * Если время вышло, формирует команду на отключение нагрузки.
  *
  * @retval  COMMAND_OFF - Время вышло. Требуется отключение реле
@@ -147,17 +147,16 @@ void pumpController(Message btn,
     handleButton(currentSens);
 }
 
-/// @brief проверка тока потрбления после запуска насоса после паузы
+/// @brief проверка тока потребления после запуска насоса после паузы
 Message checkCurrentAfterStartPump()
 {
-  // вход в измерение тока для одгого раза за сессию "вкл-выкл"
+  // вход в измерение тока для одного раза за сессию "вкл-выкл"
   // измерение, когда пройдет пауза при условии что измерения не было
   if (currentSensorTimer.isEnd() &&
       !currentSensor.isCalculate())
   {
     Message msg =
-        currentSensor.getAmper() >
-                pump_current::normal
+        currentSensor.hasOvercurrent()
             ? Message::COMMAND_OFF
             : Message::NONE;
 
@@ -191,9 +190,19 @@ void setup()
 
 void loop()
 {
+
   pumpController(buttonController.update(pumpChannel.isOn()),
                  checkTimer(),
                  checkCurrentAfterStartPump());
 
   indicationAfterOffTimer();
+}
+
+// индикация красным светодиодом
+void indicationCurrentAnomal(Message msg)
+{
+  if (currentSensor.hasOvercurrent())
+  {
+    statusOnLedColorRed.blink();
+  }
 }
