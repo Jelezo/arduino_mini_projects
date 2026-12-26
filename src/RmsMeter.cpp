@@ -86,3 +86,9 @@ void RmsMeter::doneReset()
 {
     _state = false;
 }
+
+bool RmsMeter::hasOvercurrent()
+{
+    _overcurrent = getAmper() > _current_limit ? true : false;
+    return _overcurrent;
+}

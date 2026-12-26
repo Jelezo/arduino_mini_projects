@@ -4,6 +4,7 @@
 #include <Arduino.h>
 #include "config_board_adc.h"
 #include "config_current_sensor.h"
+#include "config_pump.h"
 
 class RmsMeter
 {
@@ -11,6 +12,7 @@ private:
     uint8_t _pin; // пин
     static constexpr uint32_t _count_points = set_measurement::COUNT_POINTS;
     static constexpr uint32_t _adc_resolution_max = ADC_RESOLUTION_MAX;
+    static constexpr float _current_limit = pump_current::NORMAL;
     float _k_transform;
     uint16_t _step_us;
 
@@ -18,6 +20,7 @@ private:
 
     // состояние "рассчет выполнен"
     bool _state = false;
+    bool _overcurrent = false;
 
 public:
     RmsMeter(uint8_t pin,
@@ -33,7 +36,7 @@ public:
     /// 2. запись сырых данных
     void writeRaw();
 
-    /// 3. получить центра набра данных
+    /// 3. получить центра набора данных
     uint32_t getCenterValue();
 
     /// 4. нормалтзовать данные (вычесть центр набора)
@@ -42,7 +45,7 @@ public:
     /// 5. получить значение тока
     float getTrueRMS(uint32_t sumSquares);
 
-    /// @brief полная функция читающая и возращающая значения тока
+    /// @brief полная функция читающая и возвращающая значения тока
     /// @return Величина тока, протекающего по проводу в Амперах
     float getAmper();
 
@@ -50,6 +53,12 @@ public:
     /// @return true - выполнено, false - не выполнено
     bool isCalculate() const;
 
-    /// @brief сброс флага "выполнен рассчет"
+    /// @brief сброс флага выполнен расчёт
     void doneReset();
+
+    /// @brief проверка перегрузки по току c указанным лимитом
+    /// @param limit значение тока нормально работающего насоса
+    /// @retval true - если рассчитанное значение больше сравниваемого,
+    /// @retval false - если рассчитанное значение меньше или равно сравниваемому
+    bool hasOvercurrent();
 };
